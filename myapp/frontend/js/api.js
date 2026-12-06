@@ -13,8 +13,12 @@
 //   Replace the body of each function with a real fetch() call to
 //   your Express server, started with "npm start" at http://localhost:3000.
 //   Examples are shown in the comments below each function.
+//
+// NOTE: This version is the finished Stage 3 version. Every function
+// below now uses fetch() against the Express API.
 
 // ---------- Mock data used only in Stage 1 ----------
+// (No longer used now that Stage 3 is done - kept for reference.)
 const MOCK_ROOMS = [
   {
     id: "r1",
@@ -37,44 +41,45 @@ let MOCK_BOOKINGS = [];
 // ---------- Rooms ----------
 
 async function getRooms() {
-  // STAGE 1 (current):
-  return MOCK_ROOMS;
-
-  // STAGE 3: replace the line above with:
-  // const response = await fetch("/api/rooms");
-  // return await response.json();
+  // STAGE 3 (done): ask the server for all rooms
+  const response = await fetch("/api/rooms");
+  return await response.json();
 }
 
 async function getRoomById(id) {
-  // STAGE 1 (current):
-  return MOCK_ROOMS.find((room) => room.id === id);
-
-  // STAGE 3: replace the two lines above with:
-  // const response = await fetch(`/api/rooms/${id}`);
-  // return await response.json();
+  // STAGE 3 (done): ask the server for one room by id
+  const response = await fetch(`/api/rooms/${id}`);
+  return await response.json();
 }
 
 // ---------- Bookings ----------
 
 async function getBookings() {
-  // TODO (Stage 1): return MOCK_BOOKINGS
-  // TODO (Stage 3): fetch("/api/bookings") and return the parsed JSON
+  // DONE (Stage 3): fetch("/api/bookings") and return the parsed JSON
+  const response = await fetch("/api/bookings");
+  return await response.json();
 }
 
 async function createBooking(bookingData) {
   // bookingData looks like:
   // { roomId, clubName, date, startTime, endTime, purpose }
 
-  // TODO (Stage 1): push a new object (with a generated id) into
-  //   MOCK_BOOKINGS and return it.
-  // TODO (Stage 3): fetch("/api/bookings", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify(bookingData),
-  // }) and return the parsed JSON.
+  // DONE (Stage 3): POST the booking to the server as JSON
+  const response = await fetch("/api/bookings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(bookingData),
+  });
+  const data = await response.json();
+  // If the server says something is wrong (400, etc.), throw so the form can show it
+  if (!response.ok) throw new Error(data.error || "Could not create booking");
+  return data;
 }
 
 async function deleteBooking(id) {
-  // TODO (Stage 1): remove the matching booking from MOCK_BOOKINGS.
-  // TODO (Stage 3): fetch(`/api/bookings/${id}`, { method: "DELETE" }).
+  // DONE (Stage 3): fetch(`/api/bookings/${id}`, { method: "DELETE" }).
+  const response = await fetch(`/api/bookings/${id}`, { method: "DELETE" });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Could not cancel booking");
+  return data;
 }
